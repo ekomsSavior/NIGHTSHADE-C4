@@ -1,0 +1,56 @@
+# ---------------------------------------------------------------------------
+#  NIGHTSHADE-C4 — generated artifacts & local state
+#  Nothing below should ever be committed: it is either per-run output,
+#  per-campaign secret material, or local tooling state.
+# ---------------------------------------------------------------------------
+
+# --- Generated droppers -----------------------------------------------------
+*.xlsx
+*.pdf
+*.hta
+*.lnk
+nightshade_output*
+template.ole
+
+# --- Campaign secrets & certificates (NEVER commit) -------------------------
+certs/
+*.pem
+*.key
+*.env
+.env*
+
+# --- Runtime database & audit trail ----------------------------------------
+nightshade_data/
+c2.db
+*.db
+*.sqlite3
+nightshade_export_*.csv
+
+# --- Python -----------------------------------------------------------------
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+dist/
+*.egg-info/
+.venv/
+venv/
+env/
+
+# --- Tooling ----------------------------------------------------------------
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+.DS_Store
+.idea/
+.vscode/
+
+# --- Node tooling (diagram validation only) ---------------------------------
+node_modules/
+package-lock.json
+package.json
+validate.mjs
