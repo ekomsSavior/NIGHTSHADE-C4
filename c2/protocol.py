@@ -10,7 +10,7 @@ import random
 import base64
 from dataclasses import dataclass, field
 from typing import Optional
-from ..core.crypto import NightshadeCrypto
+from core.crypto import NightshadeCrypto
 
 
 # ------------------------------------------------------------------ #

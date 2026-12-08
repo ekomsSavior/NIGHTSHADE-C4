@@ -5,8 +5,8 @@ with evasion preamble, jitter, and encrypted C2 protocol.
 """
 import json
 from string import Template
-from ..core.crypto import NightshadeCrypto
-from ..core.evasion import EvasionGenerator
+from core.crypto import NightshadeCrypto
+from core.evasion import EvasionGenerator
 
 
 class PowerShellPayloadFactory:

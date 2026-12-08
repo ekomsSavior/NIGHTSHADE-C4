@@ -9,7 +9,7 @@ import random
 import time
 import re
 from typing import Optional
-from ..core.crypto import NightshadeCrypto
+from core.crypto import NightshadeCrypto
 from .templates import SocialEngineeringTemplates
 
 
