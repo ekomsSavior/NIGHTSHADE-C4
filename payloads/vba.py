@@ -2,7 +2,7 @@
 Nightshade VBA Macro Generator.
 Generates obfuscated VBA with Win32 API calls for in-memory execution.
 """
-from ..core.obfuscation import VBAObfuscator
+from core.obfuscation import VBAObfuscator
 
 
 class VBAPayloadFactory:

@@ -6,6 +6,10 @@ delete Zone.Identifier streams, timestomp files, and self-destruct.
 import random
 import string
 
+# Kept out of f-strings: backslashes inside f-string expressions are illegal
+# before Python 3.12 (PEP 701).
+TEMP_PS_PATH = r"$env:TEMP\~ps.ps1"
+
 
 class MarkOfWebStripper:
     """Generates PowerShell to delete Zone.Identifier alternate data streams."""
@@ -196,7 +200,7 @@ try {
         return f"""
 {MarkOfWebStripper.powershell_strip()}
 
-{Timestomper.powershell_timestomp("$env:TEMP\\~ps.ps1")}
+{Timestomper.powershell_timestomp(TEMP_PS_PATH)}
 
 {SelfDestruct.powershell_wipe_event_logs()}
 
