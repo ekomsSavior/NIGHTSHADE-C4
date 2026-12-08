@@ -42,17 +42,6 @@
 > ╚══════════════════════════════════════════════════════════════════════════╝
 > ```
 
-**Minimum pre-flight checklist before you run `nightshade.py`:**
-
-| ✔ | Gate | Evidence you should hold |
-|:--:|------|--------------------------|
-| ☐ | **Written scope** | Signed SOW / letter of authorization naming the target range |
-| ☐ | **RoE** | Rules of Engagement: permitted techniques, time windows, kill switch |
-| ☐ | **Isolation** | Target hosts are lab VMs / disposable, not production |
-| ☐ | **Rollback** | Snapshots taken; no persistence left behind after the test |
-| ☐ | **Legal review** | Your jurisdiction's computer-misuse statute checked |
-| ☐ | **Notification** | Blue team / SOC aware if this is a purple-team exercise |
-
 ---
 
 ## Table of Contents
